@@ -539,6 +539,14 @@ func getProviderSpec(
 	providerID string,
 ) ([]*connect.ProviderSpec, error) {
 
+	// No explicit city/country/region/provider: let the network pick the best
+	// available exits, the same way the Android "connect best available" does.
+	// Stock proxy-socks otherwise errors out with a location list.
+	if city == "" && country == "" && region == "" && providerID == "" {
+		fmt.Println("using best-available providers")
+		return []*connect.ProviderSpec{{BestAvailable: true}}, nil
+	}
+
 	if providerID != "" {
 		cid, err := connect.ParseId(providerID)
 		if err != nil {
